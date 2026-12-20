@@ -80,7 +80,9 @@ def transform(df: pd.DataFrame):
     d["nama_barang"] = d["NAMA BARANG"].astype(str).str.strip()
     d["nama_barang_asli"] = d["BARANG (ASLI)"].astype(str).str.strip()
     d["kelompok_kode"] = d["kode_barang"].str[:2]
-    d["merek"] = d["nama_barang"].str.split().str[0].str.upper()
+    kata = d["nama_barang"].str.upper().str.split()
+    # kata pertama; bila terlalu pendek (mis. "LE" dari "LE MINERALE") gabung dengan kata kedua
+    d["merek"] = kata.map(lambda k: " ".join(k[:2]) if len(k) > 1 and len(k[0]) <= 2 else k[0])
     d["flag_nama_ganda"] = d["nama_barang"].duplicated(keep=False).astype(int)
 
     d = d.rename(columns=MEASURES)
